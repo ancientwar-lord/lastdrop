@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    
+    <!-- Circular progress ring aura -->
+    <path
+        android:pathData="M 54, 24 A 30,30 0 1,1 53.9,24"
+        android:strokeWidth="4"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="24"
+                android:startY="24"
+                android:endX="84"
+                android:endY="84"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#A1CED8" />
+                <item android:offset="1.0" android:color="#F2BB99" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    
+    <!-- Hourglass / Flow Symbol inside safe zone -->
+    <path
+        android:pathData="M 40,36 L 68,36 L 57,51 L 68,66 L 40,66 L 51,51 Z"
+        android:strokeWidth="3"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="40"
+                android:startY="36"
+                android:endX="68"
+                android:endY="66"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#A1CED8" />
+                <item android:offset="1.0" android:color="#6C98A1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    
+    <!-- Central Flow Node Dot -->
+    <path
+        android:pathData="M 54, 51 m -3, 0 a 3,3 0 1,0 6,0 a 3,3 0 1,0 -6,0"
+        android:fillColor="#F2BB99" />
+</vector>
