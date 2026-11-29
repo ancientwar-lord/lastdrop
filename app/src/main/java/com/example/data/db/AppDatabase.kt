@@ -5,41 +5,27 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
-import com.example.data.model.AppNotificationEntity
-import com.example.data.model.BoredomActivity
 import com.example.data.model.CreditTransactionEntity
 import com.example.data.model.CycleEntity
-import com.example.data.model.Note
 import com.example.data.model.PlanEntity
 import com.example.data.model.ProviderEntity
 import com.example.data.model.QuotaEntity
 import com.example.data.model.ServiceEntity
-import com.example.data.model.SubscriptionTool
-import com.example.data.model.Task
 
 @Database(
     entities = [
-        SubscriptionTool::class,
-        Task::class,
-        BoredomActivity::class,
-        Note::class,
         ProviderEntity::class,
         PlanEntity::class,
         ServiceEntity::class,
         QuotaEntity::class,
         CycleEntity::class,
-        CreditTransactionEntity::class,
-        AppNotificationEntity::class
+        CreditTransactionEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
-    abstract fun toolDao(): ToolDao
-    abstract fun taskDao(): TaskDao
-    abstract fun boredomDao(): BoredomDao
-    abstract fun noteDao(): NoteDao
     abstract fun subscriptionDao(): SubscriptionDao
 
     companion object {

@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,8 +28,6 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
@@ -73,9 +69,7 @@ import com.example.data.model.QuotaEntity
 import com.example.data.model.QuotaType
 import com.example.data.model.ServiceEntity
 import com.example.data.model.ServiceWithQuotas
-import com.example.data.model.UsageStatus
 import com.example.data.model.VisibilityState
-import com.example.ui.dialogs.AddSubscriptionWizardDialog
 import com.example.ui.dialogs.LogUsageOrCreditsDialog
 import com.example.ui.dialogs.ServiceConfigDialog
 import com.example.ui.theme.AccentElectricCyan
@@ -84,7 +78,6 @@ import com.example.ui.theme.PrimaryTeal
 import com.example.ui.theme.SurfaceContainer
 import com.example.ui.theme.SurfaceContainerHigh
 import com.example.ui.theme.Terracotta
-import com.example.ui.theme.WarningOrange
 import com.example.ui.viewmodel.DashboardFilter
 
 @Composable

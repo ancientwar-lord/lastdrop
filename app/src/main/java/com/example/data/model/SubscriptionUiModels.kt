@@ -34,14 +34,3 @@ data class ProviderWithPlans(
     val provider: ProviderEntity,
     val plans: List<PlanWithServices>
 )
-
-data class DashboardUiState(
-    val providersWithPlans: List<ProviderWithPlans>,
-    val visibleServices: List<ServiceWithQuotas>,
-    val collapsedServices: List<ServiceWithQuotas>,
-    val hiddenServicesCount: Int,
-    val pendingConfirmationQuotas: List<QuotaDetail>,
-    val underutilizedCount: Int,
-    val atRiskCount: Int,
-    val totalActiveSubscriptions: Int
-)

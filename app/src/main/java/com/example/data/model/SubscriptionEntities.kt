@@ -139,15 +139,3 @@ data class CreditTransactionEntity(
     val balanceAfter: Double,
     val description: String = ""
 )
-
-@Entity(tableName = "app_notifications")
-data class AppNotificationEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val quotaId: Long? = null,
-    val serviceName: String,
-    val title: String,
-    val message: String,
-    val timestampEpochMs: Long = System.currentTimeMillis(),
-    val isRead: Boolean = false,
-    val isActionable: Boolean = false
-)

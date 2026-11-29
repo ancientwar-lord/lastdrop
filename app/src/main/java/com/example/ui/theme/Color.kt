@@ -5,7 +5,6 @@ import androidx.compose.ui.graphics.Color
 // Sophisticated Dark Design System Palette
 val BackgroundDark = Color(0xFF1C1B1F)
 val SurfaceDark = Color(0xFF2B2930)
-val SurfaceContainerLow = Color(0xFF25232A)
 val SurfaceContainer = Color(0xFF2B2930)
 val SurfaceContainerHigh = Color(0xFF313033)
 
@@ -26,8 +25,4 @@ val OnSurfaceVariant = Color(0xFF938F99)       // Secondary muted text
 val OutlineVariant = Color(0xFF49454F)         // Border lines
 val Outline = Color(0xFF49454F)
 
-val SuccessGreen = Color(0xFFBACFAD)
 val WarningOrange = Color(0xFFEFB8C8)
-val GreenCardBackground = Color(0xFF252922)
-val GreenCardBorder = Color(0xFF3E4A35)
-

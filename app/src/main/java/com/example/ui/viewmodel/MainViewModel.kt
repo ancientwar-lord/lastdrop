@@ -4,28 +4,21 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.db.AppDatabase
-import com.example.data.model.AppNotificationEntity
 import com.example.data.model.CreditSource
 import com.example.data.model.CreditTransactionEntity
 import com.example.data.model.CycleEntity
 import com.example.data.model.PlanEntity
-import com.example.data.model.ProviderEntity
 import com.example.data.model.ProviderWithPlans
-import com.example.data.model.QuotaDetail
 import com.example.data.model.QuotaEntity
 import com.example.data.model.QuotaType
 import com.example.data.model.ServiceEntity
-import com.example.data.model.ServiceWithQuotas
 import com.example.data.model.UsagePreset
-import com.example.data.model.UsageStatus
 import com.example.data.model.VisibilityState
 import com.example.data.repository.SubscriptionRepository
-import com.example.data.templates.ProviderTemplates
 import com.example.data.templates.TemplatePlan
 import com.example.data.templates.TemplateProvider
 import com.example.data.templates.TemplateQuota
 import com.example.data.templates.TemplateService
-import com.example.notification.NotificationHelper
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -49,19 +42,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val db = AppDatabase.getDatabase(application)
     private val repository = SubscriptionRepository(db.subscriptionDao())
-    private val notificationHelper = NotificationHelper(application)
 
     // Live Second Ticker
     private val _currentTimeMs = MutableStateFlow(System.currentTimeMillis())
-    val currentTimeMs: StateFlow<Long> = _currentTimeMs.asStateFlow()
 
     // Dashboard Filter
     private val _dashboardFilter = MutableStateFlow(DashboardFilter.ALL)
     val dashboardFilter: StateFlow<DashboardFilter> = _dashboardFilter.asStateFlow()
-
-    // Search query
-    private val _searchQuery = MutableStateFlow("")
-    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
     // Active Provider Hierarchy Stream
     val providerHierarchy: StateFlow<List<ProviderWithPlans>> = combine(
@@ -80,10 +67,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     // All Credit Transactions
     val creditTransactions: StateFlow<List<CreditTransactionEntity>> = repository.allCreditTransactions
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    // Notifications
-    val notifications: StateFlow<List<AppNotificationEntity>> = repository.allNotifications
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     init {
@@ -114,10 +97,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _dashboardFilter.value = filter
     }
 
-    fun setSearchQuery(query: String) {
-        _searchQuery.value = query
-    }
-
     fun updateServiceVisibility(serviceId: Long, visibility: VisibilityState) {
         viewModelScope.launch {
             repository.updateServiceVisibility(serviceId, visibility)
@@ -127,12 +106,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun updateServiceTracking(serviceId: Long, tracking: Boolean) {
         viewModelScope.launch {
             repository.updateServiceTracking(serviceId, tracking)
-        }
-    }
-
-    fun moveServiceOrder(serviceId: Long, newOrder: Int) {
-        viewModelScope.launch {
-            repository.updateServiceOrder(serviceId, newOrder)
         }
     }
 

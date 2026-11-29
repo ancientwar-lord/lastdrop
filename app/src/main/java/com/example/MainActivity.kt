@@ -17,8 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.data.templates.TemplatePlan
-import com.example.data.templates.TemplateProvider
 import com.example.ui.components.BottomNavBar
 import com.example.ui.components.NavScreen
 import com.example.ui.dialogs.AddSubscriptionWizardDialog
@@ -26,7 +24,7 @@ import com.example.ui.screens.DashboardScreen
 import com.example.ui.screens.ServicesSearchScreen
 import com.example.ui.screens.SubscriptionsScreen
 import com.example.ui.screens.UsageHistoryScreen
-import com.example.ui.theme.FocusFlowTheme
+import com.example.ui.theme.LastDropTheme
 import com.example.ui.viewmodel.MainViewModel
 
 class MainActivity : ComponentActivity() {
@@ -38,7 +36,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
-            FocusFlowTheme {
+            LastDropTheme {
                 SubscriptionTrackerApp(viewModel = viewModel)
             }
         }

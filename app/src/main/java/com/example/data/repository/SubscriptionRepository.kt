@@ -1,7 +1,6 @@
 package com.example.data.repository
 
 import com.example.data.db.SubscriptionDao
-import com.example.data.model.AppNotificationEntity
 import com.example.data.model.CreditSource
 import com.example.data.model.CreditTransactionEntity
 import com.example.data.model.CycleEntity
@@ -21,12 +20,9 @@ import com.example.data.model.VisibilityState
 import com.example.data.templates.ProviderTemplates
 import com.example.data.templates.TemplatePlan
 import com.example.data.templates.TemplateProvider
-import com.example.data.templates.TemplateQuota
-import com.example.data.templates.TemplateService
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
-import java.util.Calendar
 
 class SubscriptionRepository(private val dao: SubscriptionDao) {
 
@@ -36,7 +32,6 @@ class SubscriptionRepository(private val dao: SubscriptionDao) {
     val allQuotas: Flow<List<QuotaEntity>> = dao.getAllQuotas()
     val allCycles: Flow<List<CycleEntity>> = dao.getAllCycles()
     val allCreditTransactions: Flow<List<CreditTransactionEntity>> = dao.getAllCreditTransactions()
-    val allNotifications: Flow<List<AppNotificationEntity>> = dao.getAllNotifications()
 
     // Combined reactive state for Provider -> Plan -> Service -> Quotas
     fun getFullHierarchyStream(currentTimeMs: Long): Flow<List<ProviderWithPlans>> {
@@ -125,46 +120,6 @@ class SubscriptionRepository(private val dao: SubscriptionDao) {
         )
     }
 
-    private fun calculateStatusAndWarning(
-        quota: QuotaEntity,
-        remainingPct: Double,
-        hoursRemaining: Double,
-        actualRatePerDay: Double,
-        idealRatePerDay: Double,
-        isCyclePastExpected: Boolean
-    ): Pair<UsageStatus, String?> {
-        if (remainingPct <= 0.0) {
-            return Pair(UsageStatus.EXHAUSTED, "Quota has been completely exhausted.")
-        }
-
-        if (quota.quotaType == QuotaType.ENTITLEMENT) {
-            return Pair(UsageStatus.ON_TRACK, null)
-        }
-
-        val daysRemaining = hoursRemaining / 24.0
-        val projectedBurnDays = if (actualRatePerDay > 0.0) remainingPct / actualRatePerDay else 999.0
-
-        if (projectedBurnDays < daysRemaining && actualRatePerDay > idealRatePerDay * 1.3) {
-            return Pair(
-                UsageStatus.AT_RISK,
-                "⚠ High burn rate (${String.format("%.1f", actualRatePerDay)}%/day). You may exhaust this quota in ${String.format("%.1f", projectedBurnDays)} days before reset."
-            )
-        }
-
-        if (actualRatePerDay < idealRatePerDay * 0.4 && daysRemaining < (quota.cycleDurationHours / 24.0) * 0.5) {
-            return Pair(
-                UsageStatus.UNDERUTILIZING,
-                "You have ${String.format("%.0f", remainingPct)}% remaining with only ${String.format("%.1f", daysRemaining)} days left. Recommended usage: ${String.format("%.1f", idealRatePerDay)}%/day."
-            )
-        }
-
-        if (actualRatePerDay >= idealRatePerDay * 1.15) {
-            return Pair(UsageStatus.HIGH_USAGE, "Usage is slightly above ideal baseline.")
-        }
-
-        return Pair(UsageStatus.ON_TRACK, "✓ Usage is comfortably within normal limits.")
-    }
-
     // CRUD & Status Operations
     suspend fun updateServiceVisibility(serviceId: Long, visibility: VisibilityState) {
         dao.updateServiceVisibility(serviceId, visibility)
@@ -172,10 +127,6 @@ class SubscriptionRepository(private val dao: SubscriptionDao) {
 
     suspend fun updateServiceTracking(serviceId: Long, tracking: Boolean) {
         dao.updateServiceTracking(serviceId, tracking)
-    }
-
-    suspend fun updateServiceOrder(serviceId: Long, order: Int) {
-        dao.updateServiceOrder(serviceId, order)
     }
 
     suspend fun updateQuota(quota: QuotaEntity) {
@@ -833,28 +784,6 @@ class SubscriptionRepository(private val dao: SubscriptionDao) {
                 referenceStartEpochMs = now,
                 expectedEndEpochMs = now + (365 * 24 * 3600 * 1000L),
                 status = CycleStatus.ACTIVE
-            )
-        )
-
-        // Seed Sample Notifications
-        dao.insertNotification(
-            AppNotificationEntity(
-                serviceName = "Gemini",
-                title = "5-Hour Cycle Approaching",
-                message = "Your Gemini 5-hour cycle reset is in 2h 14m. 72% quota remaining.",
-                timestampEpochMs = now - (30 * 60 * 1000L),
-                isRead = false,
-                isActionable = false
-            )
-        )
-        dao.insertNotification(
-            AppNotificationEntity(
-                serviceName = "Flow",
-                title = "Monthly Credit Summary",
-                message = "You have 680 / 1,000 Flow credits remaining with 14 days left. Recommended: ~49 credits/day.",
-                timestampEpochMs = now - (2 * 3600 * 1000L),
-                isRead = false,
-                isActionable = false
             )
         )
     }
