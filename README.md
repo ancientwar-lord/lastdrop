@@ -5,7 +5,7 @@
 
 It sends a reminder 30 minutes before quota reset so users can utilize their remaining credits instead of losing them when the cycle expires.
 
-🎥 **[Watch the Demo Video](https://www.google.com/search?q=https://www.youtube.com/watch?v=212zYXLvJBI)**
+🎥 **[Watch the Demo Video](https://www.youtube.com/watch?v=212zYXLvJBI)**
 
 ---
 
