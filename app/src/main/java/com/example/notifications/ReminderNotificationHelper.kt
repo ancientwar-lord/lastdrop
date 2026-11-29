@@ -55,6 +55,21 @@ object ReminderNotificationHelper {
     }
 
     /**
+     * Strict A/B experiment eligibility rule:
+     * - For normal-reminder (Control): Reminder triggered (or Test Alert clicked) while !quota.isMarkedUsed.
+     * - For notes-reminder (Variant): Reminder triggered (or Test Alert clicked) while !quota.isMarkedUsed
+     *   AND quota.userNote.isNotBlank() (user actually wrote a note).
+     */
+    fun isReminderExperimentEligible(variant: String, quota: QuotaEntity): Boolean {
+        if (quota.isMarkedUsed) return false
+        return if (variant == FlagsmithExperimentManager.VARIANT_NOTES) {
+            quota.userNote.isNotBlank()
+        } else {
+            true
+        }
+    }
+
+    /**
      * Posts a high-priority system notification to the Android status bar / notification shade
      * with "Mark Task Done" and "Dismiss" action buttons.
      */
@@ -62,7 +77,8 @@ object ReminderNotificationHelper {
         context: Context,
         serviceName: String,
         quota: QuotaEntity,
-        variant: String
+        variant: String,
+        isExperimentEligible: Boolean = isReminderExperimentEligible(variant, quota)
     ) {
         ensureChannelCreated(context)
         if (!hasNotificationPermission(context)) {
@@ -92,13 +108,14 @@ object ReminderNotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        // Action 1: "Mark Task Done" -> records cycle_task_completed & marks cycle done
+        // Action 1: "Mark Task Done" -> records cycle_task_completed ONLY if isExperimentEligible & marks cycle done
         val markDoneIntent = Intent(context, ReminderBroadcastReceiver::class.java).apply {
             action = ReminderBroadcastReceiver.ACTION_MARK_TASK_DONE
             putExtra(ReminderBroadcastReceiver.EXTRA_QUOTA_ID, quota.id)
             putExtra(ReminderBroadcastReceiver.EXTRA_SERVICE_NAME, serviceName)
             putExtra(ReminderBroadcastReceiver.EXTRA_QUOTA_NAME, quota.name)
             putExtra(ReminderBroadcastReceiver.EXTRA_NOTIFICATION_ID, notificationId)
+            putExtra(ReminderBroadcastReceiver.EXTRA_IS_EXPERIMENT_ELIGIBLE, isExperimentEligible)
         }
         val markDonePendingIntent = PendingIntent.getBroadcast(
             context,
@@ -107,13 +124,14 @@ object ReminderNotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        // Action 2: "Dismiss" -> records reminder_dismissed & cancels notification
+        // Action 2: "Dismiss" -> records reminder_dismissed ONLY if isExperimentEligible & cancels notification
         val dismissIntent = Intent(context, ReminderBroadcastReceiver::class.java).apply {
             action = ReminderBroadcastReceiver.ACTION_DISMISS_REMINDER
             putExtra(ReminderBroadcastReceiver.EXTRA_QUOTA_ID, quota.id)
             putExtra(ReminderBroadcastReceiver.EXTRA_SERVICE_NAME, serviceName)
             putExtra(ReminderBroadcastReceiver.EXTRA_QUOTA_NAME, quota.name)
             putExtra(ReminderBroadcastReceiver.EXTRA_NOTIFICATION_ID, notificationId)
+            putExtra(ReminderBroadcastReceiver.EXTRA_IS_EXPERIMENT_ELIGIBLE, isExperimentEligible)
         }
         val dismissPendingIntent = PendingIntent.getBroadcast(
             context,
@@ -122,7 +140,7 @@ object ReminderNotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        // Swipe-to-dismiss also records reminder_dismissed
+        // Swipe-to-dismiss also records reminder_dismissed ONLY if isExperimentEligible
         val swipeDeletePendingIntent = PendingIntent.getBroadcast(
             context,
             notificationId * 10 + 3,
@@ -155,7 +173,10 @@ object ReminderNotificationHelper {
 
         try {
             NotificationManagerCompat.from(context).notify(notificationId, notification)
-            Log.d(TAG, "Posted system notification (id=$notificationId, variant=$variant): $messageText")
+            Log.d(
+                TAG,
+                "Posted system notification (id=$notificationId, variant=$variant, eligible=$isExperimentEligible): $messageText"
+            )
         } catch (e: SecurityException) {
             Log.e(TAG, "SecurityException posting notification", e)
         }

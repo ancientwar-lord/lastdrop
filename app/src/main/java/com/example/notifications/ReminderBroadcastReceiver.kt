@@ -27,6 +27,7 @@ class ReminderBroadcastReceiver : BroadcastReceiver() {
         const val EXTRA_SERVICE_NAME = "extra_service_name"
         const val EXTRA_QUOTA_NAME = "extra_quota_name"
         const val EXTRA_NOTIFICATION_ID = "extra_notification_id"
+        const val EXTRA_IS_EXPERIMENT_ELIGIBLE = "extra_is_experiment_eligible"
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -49,14 +50,29 @@ class ReminderBroadcastReceiver : BroadcastReceiver() {
                         if (quota != null && quota.reminderEnabled && !quota.isMarkedUsed) {
                             if (quota.reminderTriggeredForCycleEndMs != quota.expectedEndEpochMs) {
                                 dao.updateQuotaReminderTriggered(quota.id, quota.expectedEndEpochMs)
-                                val variant = flagsmithManager.getExperimentFlag(
+                                val variant = flagsmithManager.fetchFlag(
                                     FlagsmithExperimentManager.FLAG_REMINDER_TYPE
                                 )
+                                val isEligible = ReminderNotificationHelper.isReminderExperimentEligible(
+                                    variant = variant,
+                                    quota = quota
+                                )
+                                if (isEligible) {
+                                    flagsmithManager.recordExposure(FlagsmithExperimentManager.FLAG_REMINDER_TYPE)
+                                } else {
+                                    Log.i(
+                                        TAG,
+                                        "Scheduled reminder triggered for $serviceName (${quota.name}), " +
+                                            "but NOT experiment-eligible (variant=$variant, noteBlank=${quota.userNote.isBlank()}). " +
+                                            "Showing notification without recording \$flag_exposure."
+                                    )
+                                }
                                 ReminderNotificationHelper.showCycleReminderNotification(
                                     context = context,
                                     serviceName = serviceName,
                                     quota = quota,
-                                    variant = variant
+                                    variant = variant,
+                                    isExperimentEligible = isEligible
                                 )
                             }
                         }
@@ -67,6 +83,7 @@ class ReminderBroadcastReceiver : BroadcastReceiver() {
                         val serviceName = intent.getStringExtra(EXTRA_SERVICE_NAME) ?: "Service"
                         val quotaName = intent.getStringExtra(EXTRA_QUOTA_NAME) ?: "Quota"
                         val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, -1)
+                        val isEligible = intent.getBooleanExtra(EXTRA_IS_EXPERIMENT_ELIGIBLE, false)
 
                         if (notificationId != -1) {
                             NotificationManagerCompat.from(context).cancel(notificationId)
@@ -75,35 +92,52 @@ class ReminderBroadcastReceiver : BroadcastReceiver() {
                             dao.updateQuotaMarkedUsed(quotaId, true)
                         }
 
-                        flagsmithManager.trackEvent(
-                            eventName = FlagsmithExperimentManager.EVENT_TASK_COMPLETED,
-                            properties = mapOf(
-                                "service" to serviceName,
-                                "quota" to quotaName
+                        if (isEligible) {
+                            flagsmithManager.trackEvent(
+                                eventName = FlagsmithExperimentManager.EVENT_TASK_COMPLETED,
+                                properties = mapOf(
+                                    "service" to serviceName,
+                                    "quota" to quotaName
+                                )
                             )
-                        )
-                        flagsmithManager.flushEvents()
-                        Log.d(TAG, "System notification 'Mark Task Done' handled for $serviceName ($quotaName)")
+                            flagsmithManager.flushEvents()
+                            Log.d(TAG, "Eligible 'Mark Task Done' tracked cycle_task_completed for $serviceName ($quotaName)")
+                        } else {
+                            Log.i(
+                                TAG,
+                                "'Mark Task Done' clicked for non-eligible reminder ($serviceName • $quotaName); " +
+                                    "marked done locally without sending cycle_task_completed."
+                            )
+                        }
                     }
 
                     ACTION_DISMISS_REMINDER -> {
                         val serviceName = intent.getStringExtra(EXTRA_SERVICE_NAME) ?: "Service"
                         val quotaName = intent.getStringExtra(EXTRA_QUOTA_NAME) ?: "Quota"
                         val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, -1)
+                        val isEligible = intent.getBooleanExtra(EXTRA_IS_EXPERIMENT_ELIGIBLE, false)
 
                         if (notificationId != -1) {
                             NotificationManagerCompat.from(context).cancel(notificationId)
                         }
 
-                        flagsmithManager.trackEvent(
-                            eventName = FlagsmithExperimentManager.EVENT_REMINDER_DISMISSED,
-                            properties = mapOf(
-                                "service" to serviceName,
-                                "quota" to quotaName
+                        if (isEligible) {
+                            flagsmithManager.trackEvent(
+                                eventName = FlagsmithExperimentManager.EVENT_REMINDER_DISMISSED,
+                                properties = mapOf(
+                                    "service" to serviceName,
+                                    "quota" to quotaName
+                                )
                             )
-                        )
-                        flagsmithManager.flushEvents()
-                        Log.d(TAG, "System notification 'Dismiss' handled for $serviceName ($quotaName)")
+                            flagsmithManager.flushEvents()
+                            Log.d(TAG, "Eligible 'Dismiss' tracked reminder_dismissed for $serviceName ($quotaName)")
+                        } else {
+                            Log.i(
+                                TAG,
+                                "'Dismiss' clicked for non-eligible reminder ($serviceName • $quotaName); " +
+                                    "dismissed locally without sending reminder_dismissed."
+                            )
+                        }
                     }
 
                     Intent.ACTION_BOOT_COMPLETED -> {

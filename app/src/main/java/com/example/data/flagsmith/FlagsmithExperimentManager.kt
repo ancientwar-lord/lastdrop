@@ -100,8 +100,9 @@ class FlagsmithExperimentManager(context: Context) {
 
     init {
         scope.launch {
-            // Fetch flag and immediately record & flush $flag_exposure so the current identity is enrolled
-            getExperimentFlag(FLAG_REMINDER_TYPE)
+            // Only fetch the reminder_type flag so the UI knows whether to show/hide the Task Note input.
+            // Do NOT fire $flag_exposure on app launch.
+            fetchFlag(FLAG_REMINDER_TYPE)
         }
     }
 
@@ -116,7 +117,8 @@ class FlagsmithExperimentManager(context: Context) {
     /**
      * Generates a new random UUID, evaluates its flag on Flagsmith Cloud until we get a genuine
      * server-evaluated identity (preferring the opposite variant bucket for live A/B comparison),
-     * saves it to SharedPreferences, and immediately records & flushes $flag_exposure.
+     * and saves it to SharedPreferences WITHOUT firing $flag_exposure.
+     * Exposure is recorded strictly when an experiment-eligible reminder actually triggers.
      */
     suspend fun simulateNewUser(): Pair<String, String> = withContext(Dispatchers.IO) {
         val previousVariant = _variant.value
@@ -151,23 +153,20 @@ class FlagsmithExperimentManager(context: Context) {
             inExperiment = evaluatedInfo?.inExperiment ?: true
         )
 
-        // Immediately record and flush $flag_exposure for the new simulated identity
-        enqueueExposureEvent(
-            flagName = FLAG_REMINDER_TYPE,
-            identifier = selectedUserId,
-            exposureVariantKey = finalExposureKey,
-            experimentId = finalExpId
+        Log.d(
+            TAG,
+            "Switched to simulated identity $selectedUserId (variant=$finalUiVariant). " +
+                "Exposure ($EVENT_EXPOSURE) deferred until an eligible reminder triggers."
         )
-        flushEvents()
 
         Pair(selectedUserId, finalUiVariant)
     }
 
     /**
-     * Evaluates the experiment flag for the current identity and records + flushes a $flag_exposure event.
-     * Matches com.flagsmith.FlagsmithClient.getExperimentFlag(featureName, identifier).
+     * Fetches the flag value from Flagsmith Cloud for the current identity so the UI knows
+     * whether to show or hide the Task Note input, WITHOUT recording $flag_exposure.
      */
-    suspend fun getExperimentFlag(flagName: String = FLAG_REMINDER_TYPE): String = withContext(Dispatchers.IO) {
+    suspend fun fetchFlag(flagName: String = FLAG_REMINDER_TYPE): String = withContext(Dispatchers.IO) {
         val currentId = _userId.value
         val remoteInfo = fetchRemoteFlagInfoFromFlagsmith(currentId)
 
@@ -185,10 +184,33 @@ class FlagsmithExperimentManager(context: Context) {
             inExperiment = isEnrolled
         )
 
-        if (!isEnrolled) {
-            Log.i(TAG, "Not recording exposure for feature $flagName: identity $currentId is not enrolled in a running experiment.")
-            return@withContext activeUiVariant
+        activeUiVariant
+    }
+
+    /**
+     * Explicitly enqueues and flushes a $flag_exposure event ONLY when an experiment-eligible
+     * reminder actually triggers for the user.
+     */
+    suspend fun recordExposure(flagName: String = FLAG_REMINDER_TYPE) = withContext(Dispatchers.IO) {
+        val currentId = _userId.value
+        // Ensure we have latest remote experiment metadata if not yet loaded
+        if (_experimentId.value == null) {
+            fetchFlag(flagName)
         }
+
+        if (!_inExperiment.value) {
+            Log.i(TAG, "Not recording exposure for feature $flagName: identity $currentId is not enrolled in a running experiment.")
+            return@withContext
+        }
+
+        val activeExposureKey = _exposureVariantKey.value
+        val activeExpId = _experimentId.value
+
+        Log.d(
+            TAG,
+            "Recording explicit $EVENT_EXPOSURE for identity=$currentId, flag=$flagName, " +
+                "variantKey=$activeExposureKey, experimentId=$activeExpId"
+        )
 
         enqueueExposureEvent(
             flagName = flagName,
@@ -197,7 +219,6 @@ class FlagsmithExperimentManager(context: Context) {
             experimentId = activeExpId
         )
         flushEvents()
-        activeUiVariant
     }
 
     private fun enqueueExposureEvent(
