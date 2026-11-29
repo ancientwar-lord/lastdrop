@@ -71,7 +71,7 @@ class FlagsmithExperimentManager(context: Context) {
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val envKey: String = BuildConfig.FLAGSMITH_ENV_KEY.ifBlank { "CwAHNNCijjeTzPMMTBZvQW" }
+    private val envKey: String = BuildConfig.FLAGSMITH_ENV_KEY
 
     private val eventBuffer = ConcurrentLinkedQueue<QueuedEvent>()
 

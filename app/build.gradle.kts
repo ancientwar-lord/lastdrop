@@ -16,7 +16,15 @@ android {
     versionName = "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    val flagsmithKey = System.getenv("FLAGSMITH_ENV_KEY") ?: "CwAHNNCijjeTzPMMTBZvQW"
+    val dotEnvKey = rootProject.file(".env").takeIf { it.exists() }
+      ?.readLines()
+      ?.firstOrNull { it.trim().startsWith("FLAGSMITH_ENV_KEY=") }
+      ?.substringAfter("FLAGSMITH_ENV_KEY=")
+      ?.trim()
+      ?.removeSurrounding("\"")
+    val flagsmithKey = System.getenv("FLAGSMITH_ENV_KEY")?.takeIf { it.isNotBlank() }
+      ?: dotEnvKey
+      ?: ""
     buildConfigField("String", "FLAGSMITH_ENV_KEY", "\"$flagsmithKey\"")
   }
 
