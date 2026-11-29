@@ -5,8 +5,6 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
-import com.example.data.model.CreditTransactionEntity
-import com.example.data.model.CycleEntity
 import com.example.data.model.PlanEntity
 import com.example.data.model.ProviderEntity
 import com.example.data.model.QuotaEntity
@@ -17,11 +15,9 @@ import com.example.data.model.ServiceEntity
         ProviderEntity::class,
         PlanEntity::class,
         ServiceEntity::class,
-        QuotaEntity::class,
-        CycleEntity::class,
-        CreditTransactionEntity::class
+        QuotaEntity::class
     ],
-    version = 5,
+    version = 9,
     exportSchema = false
 )
 @TypeConverters(Converters::class)

@@ -16,13 +16,10 @@ val OnPrimaryContainerTeal = Color(0xFFEADDFF)
 val SecondarySlate = Color(0xFFEFB8C8)         // Secondary Soft Rose/Pink Accent
 val SecondaryContainerSlate = Color(0xFF49454F)
 
-val AccentPurple = Color(0xFFD0BCFF)
 val AccentElectricCyan = Color(0xFFEADDFF)     // Light Purple / Lavender Container Accent
-val Terracotta = Color(0xFFBACFAD)             // Muted Sage Green Accent for Downtime/Bucket
+val Terracotta = Color(0xFFBACFAD)             // Muted Sage Green Accent
 
 val OnSurfaceLight = Color(0xFFE6E1E5)         // Primary text
 val OnSurfaceVariant = Color(0xFF938F99)       // Secondary muted text
 val OutlineVariant = Color(0xFF49454F)         // Border lines
 val Outline = Color(0xFF49454F)
-
-val WarningOrange = Color(0xFFEFB8C8)

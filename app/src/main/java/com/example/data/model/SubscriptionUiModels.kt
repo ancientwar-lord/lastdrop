@@ -3,25 +3,13 @@ package com.example.data.model
 data class QuotaDetail(
     val quota: QuotaEntity,
     val millisRemaining: Long,
-    val hoursRemaining: Double,
-    val totalDurationMillis: Long,
-    val elapsedMillis: Long,
     val timeProgressPct: Float,
-    val isMarkedUsed: Boolean,
-    val remainingAmount: Double = 0.0,
-    val remainingPct: Double = 0.0,
-    val isCyclePastExpected: Boolean = false,
-    val idealRatePerDay: Double = 0.0,
-    val actualRatePerDay: Double = 0.0,
-    val usageStatus: UsageStatus = UsageStatus.ON_TRACK,
-    val exhaustionWarning: String? = null
+    val isMarkedUsed: Boolean
 )
 
 data class ServiceWithQuotas(
     val service: ServiceEntity,
-    val quotas: List<QuotaDetail>,
-    val providerName: String,
-    val planName: String
+    val quotas: List<QuotaDetail>
 )
 
 data class PlanWithServices(
