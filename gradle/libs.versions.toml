@@ -13,6 +13,7 @@ roomKtx = "2.7.0"
 roomCompiler = "2.7.0"
 kotlinxCoroutinesAndroid = "1.10.2"
 kotlinxCoroutinesCore = "1.10.2"
+flagsmithJavaClient = "8.2.0"
 
 
 [libraries]
@@ -35,6 +36,7 @@ androidx-compose-material-icons-core = { group = "androidx.compose.material", na
 androidx-compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "kotlinxCoroutinesAndroid" }
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "kotlinxCoroutinesCore" }
+flagsmith-java-client = { group = "com.flagsmith", name = "flagsmith-java-client", version.ref = "flagsmithJavaClient" }
 
 
 [plugins]

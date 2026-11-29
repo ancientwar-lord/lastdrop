@@ -54,4 +54,16 @@ interface SubscriptionDao {
 
     @Query("UPDATE quotas SET isMarkedUsed = :isMarkedUsed WHERE id = :quotaId")
     suspend fun updateQuotaMarkedUsed(quotaId: Long, isMarkedUsed: Boolean)
+
+    @Query("UPDATE quotas SET reminderEnabled = :enabled WHERE id = :quotaId")
+    suspend fun updateQuotaReminderEnabled(quotaId: Long, enabled: Boolean)
+
+    @Query("UPDATE quotas SET reminderLeadMinutes = :leadMinutes WHERE id = :quotaId")
+    suspend fun updateQuotaReminderLeadMinutes(quotaId: Long, leadMinutes: Int)
+
+    @Query("UPDATE quotas SET userNote = :userNote WHERE id = :quotaId")
+    suspend fun updateQuotaUserNote(quotaId: Long, userNote: String)
+
+    @Query("UPDATE quotas SET reminderTriggeredForCycleEndMs = :cycleEndMs WHERE id = :quotaId")
+    suspend fun updateQuotaReminderTriggered(quotaId: Long, cycleEndMs: Long)
 }

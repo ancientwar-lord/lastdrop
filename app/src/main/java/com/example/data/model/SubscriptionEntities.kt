@@ -70,5 +70,9 @@ data class QuotaEntity(
     val cycleDurationHours: Double = 5.0,
     val referenceStartEpochMs: Long = System.currentTimeMillis(),
     val expectedEndEpochMs: Long = System.currentTimeMillis() + (5 * 3600 * 1000L),
-    val isMarkedUsed: Boolean = false
+    val isMarkedUsed: Boolean = false,
+    val reminderEnabled: Boolean = false,
+    val reminderLeadMinutes: Int = 30,
+    val userNote: String = "",
+    val reminderTriggeredForCycleEndMs: Long = 0L
 )

@@ -96,6 +96,22 @@ class SubscriptionRepository(private val dao: SubscriptionDao) {
         dao.updateQuotaMarkedUsed(quotaId, isMarkedUsed)
     }
 
+    suspend fun updateQuotaReminderEnabled(quotaId: Long, enabled: Boolean) {
+        dao.updateQuotaReminderEnabled(quotaId, enabled)
+    }
+
+    suspend fun updateQuotaReminderLeadMinutes(quotaId: Long, leadMinutes: Int) {
+        dao.updateQuotaReminderLeadMinutes(quotaId, leadMinutes)
+    }
+
+    suspend fun updateQuotaUserNote(quotaId: Long, userNote: String) {
+        dao.updateQuotaUserNote(quotaId, userNote)
+    }
+
+    suspend fun updateQuotaReminderTriggered(quotaId: Long, cycleEndMs: Long) {
+        dao.updateQuotaReminderTriggered(quotaId, cycleEndMs)
+    }
+
     suspend fun autoResetExpiredQuotas(currentTimeMs: Long = System.currentTimeMillis()) {
         val quotas = dao.getAllQuotasList()
 
@@ -110,7 +126,8 @@ class SubscriptionRepository(private val dao: SubscriptionDao) {
                 val updatedQuota = quota.copy(
                     isMarkedUsed = false,
                     referenceStartEpochMs = newReferenceStart,
-                    expectedEndEpochMs = newExpectedEnd
+                    expectedEndEpochMs = newExpectedEnd,
+                    reminderTriggeredForCycleEndMs = 0L
                 )
                 dao.updateQuota(updatedQuota)
             }

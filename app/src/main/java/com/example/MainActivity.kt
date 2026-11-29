@@ -37,6 +37,11 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onStop() {
+        viewModel.flushEvents()
+        super.onStop()
+    }
 }
 
 @Composable
@@ -44,6 +49,8 @@ fun SubscriptionTrackerApp(viewModel: MainViewModel) {
     var currentScreen by remember { mutableStateOf(NavScreen.DASHBOARD) }
 
     val providersWithPlans by viewModel.providerHierarchy.collectAsStateWithLifecycle()
+    val experimentUserId by viewModel.experimentUserId.collectAsStateWithLifecycle()
+    val experimentVariant by viewModel.experimentVariant.collectAsStateWithLifecycle()
 
     Box(
         modifier = Modifier.fillMaxSize()
@@ -56,7 +63,13 @@ fun SubscriptionTrackerApp(viewModel: MainViewModel) {
             when (screen) {
                 NavScreen.DASHBOARD -> DashboardScreen(
                     providersWithPlans = providersWithPlans,
+                    experimentUserId = experimentUserId,
+                    experimentVariant = experimentVariant,
+                    onSimulateNewUser = { viewModel.simulateNewUser() },
                     onToggleMarkedUsed = { q, isUsed -> viewModel.toggleQuotaMarkedUsed(q.id, isUsed) },
+                    onToggleReminder = { q, enabled -> viewModel.toggleQuotaReminder(q.id, enabled) },
+                    onUpdateUserNote = { q, note -> viewModel.updateQuotaUserNote(q.id, note) },
+                    onTriggerTestReminder = { serviceName, q -> viewModel.triggerTestReminder(serviceName, q) },
                     onUpdateQuota = { q -> viewModel.updateQuota(q) }
                 )
 
@@ -76,4 +89,3 @@ fun SubscriptionTrackerApp(viewModel: MainViewModel) {
         )
     }
 }
-

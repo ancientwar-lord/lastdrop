@@ -16,6 +16,8 @@ android {
     versionName = "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    val flagsmithKey = System.getenv("FLAGSMITH_ENV_KEY") ?: "CwAHNNCijjeTzPMMTBZvQW"
+    buildConfigField("String", "FLAGSMITH_ENV_KEY", "\"$flagsmithKey\"")
   }
 
   signingConfigs {
@@ -49,6 +51,7 @@ android {
   }
   buildFeatures {
     compose = true
+    buildConfig = true
   }
 }
 
@@ -69,6 +72,7 @@ dependencies {
   implementation(libs.androidx.room.runtime)
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
+  implementation(libs.flagsmith.java.client)
   debugImplementation(libs.androidx.compose.ui.test.manifest)
   debugImplementation(libs.androidx.compose.ui.tooling)
   "ksp"(libs.androidx.room.compiler)

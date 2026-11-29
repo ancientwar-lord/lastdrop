@@ -290,12 +290,16 @@ private class QuotaResetDraftState(quota: QuotaEntity) {
 private fun QuickTimeChip(
     label: String,
     modifier: Modifier = Modifier,
+    isSelected: Boolean = false,
     onClick: () -> Unit
 ) {
     Surface(
         shape = RoundedCornerShape(8.dp),
-        color = PrimaryTeal.copy(alpha = 0.14f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, PrimaryTeal.copy(alpha = 0.35f)),
+        color = if (isSelected) PrimaryTeal.copy(alpha = 0.28f) else PrimaryTeal.copy(alpha = 0.14f),
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            if (isSelected) PrimaryTeal else PrimaryTeal.copy(alpha = 0.35f)
+        ),
         modifier = modifier.clickable(onClick = onClick)
     ) {
         Text(
@@ -310,4 +314,142 @@ private fun QuickTimeChip(
                 .padding(horizontal = 10.dp, vertical = 8.dp)
         )
     }
+}
+
+@Composable
+fun ReminderTimeConfigDialog(
+    serviceName: String,
+    quota: QuotaEntity,
+    onDismiss: () -> Unit,
+    onSaveQuota: (QuotaEntity) -> Unit
+) {
+    var minutesInput by remember(quota.id, quota.reminderLeadMinutes) {
+        mutableStateOf(quota.reminderLeadMinutes.toString())
+    }
+    val parsedMinutes = minutesInput.toIntOrNull()?.coerceIn(1, 10080) ?: 30
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "EDIT REMINDER TIMER",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = PrimaryTeal,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.2.sp
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = "$serviceName • ${quota.name}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                OutlinedTextField(
+                    value = minutesInput,
+                    onValueChange = { raw ->
+                        val digitsOnly = raw.filter { it.isDigit() }.take(4)
+                        minutesInput = digitsOnly
+                    },
+                    label = { Text("Remind before reset (minutes)") },
+                    singleLine = true,
+                    leadingIcon = {
+                        Icon(
+                            Icons.Default.AccessTime,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                            tint = PrimaryTeal
+                        )
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("quota_reminder_minutes_${quota.id}"),
+                    shape = RoundedCornerShape(10.dp)
+                )
+
+                Text(
+                    text = "QUICK PRESETS",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.8.sp
+                )
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        QuickTimeChip(
+                            label = "10 Mins",
+                            isSelected = parsedMinutes == 10,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            minutesInput = "10"
+                        }
+                        QuickTimeChip(
+                            label = "15 Mins",
+                            isSelected = parsedMinutes == 15,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            minutesInput = "15"
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        QuickTimeChip(
+                            label = "30 Mins (Default)",
+                            isSelected = parsedMinutes == 30,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            minutesInput = "30"
+                        }
+                        QuickTimeChip(
+                            label = "60 Mins",
+                            isSelected = parsedMinutes == 60,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            minutesInput = "60"
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    onSaveQuota(
+                        quota.copy(
+                            reminderLeadMinutes = parsedMinutes,
+                            reminderTriggeredForCycleEndMs = 0L
+                        )
+                    )
+                    onDismiss()
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = PrimaryTeal),
+                modifier = Modifier.testTag("apply_reminder_time_config")
+            ) {
+                Text("Save")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
 }
